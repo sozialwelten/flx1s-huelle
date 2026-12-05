@@ -1,0 +1,6 @@
+# Erzeugte Druckdateien der Slicer
+*.gcode
+*.bgcode
+*.3mf
+# Probeläufe
+probe*.stl
