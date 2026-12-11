@@ -6,21 +6,25 @@ Das Skript `flx1s-oesen.scad` setzt die Laschen mit [OpenSCAD](https://openscad.
 
 ## Dateien
 
-`flx1s-oesen.stl` ist die fertige Druckdatei: die FAT-Hülle mit zwei Laschen, 83,5 × 184,5 × 14,4 mm, ein geschlossener Körper. Jede Lasche ist 22 mm breit, 5 mm dick, ragt 13 mm über die Oberkante und greift 2,5 mm in die Wand der Hülle. Der Schlitz misst 12 × 4 mm, ringsum bleiben 4,5 mm Material.
+`flx1s-oesen.stl` ist die fertige Druckdatei: die FAT-Hülle mit zwei Laschen, 83,5 × 184,5 × 14,4 mm, ein geschlossener Körper aus 313 774 Dreiecken, als binäre STL. Jede Lasche ist 22 mm breit, 5 mm dick, ragt 13 mm über die Oberkante und greift 2,5 mm in die Wand der Hülle. Der Schlitz misst 12 × 4 mm, ringsum bleiben 4,5 mm Material.
 
 `flx1s-oesen.scad` erzeugt die Druckdatei. Alle Maße stehen oben in der Datei und sind dort kommentiert.
 
-`vorlagen/` enthält die beiden STEP-Dateien der Vorlagen und die daraus gewandelten STL-Dateien, die das Skript einliest. Die STEP-Dateien wurden mit gmsh vernetzt, weil OpenSCAD nur geschlossene Netze verarbeitet. Bei der Originalhülle schließt `trimesh.repair.fill_holes` die verbleibenden Löcher.
+`vorlagen/` enthält die beiden STEP-Dateien der Vorlagen und die daraus gewandelten STL-Dateien, die das Skript einliest. Die STEP-Dateien wurden mit [gmsh](https://gmsh.info/) vernetzt, weil OpenSCAD nur geschlossene Netze verarbeitet. Bei der Originalhülle schließt `trimesh.repair.fill_holes` die verbleibenden Löcher.
+
+`vernetzen.py` enthält die Einstellungen, mit denen die FAT-Vorlage vernetzt ist: `Mesh.MeshSizeFromCurvature` 48 (Elemente je Vollkreis einer Rundung), `Mesh.MeshSizeMax` 3 mm, `Mesh.MeshSizeMin` 0,05 mm, Algorithmus 6 (Frontal-Delaunay). Ein erstes, gröberes Netz wich bis zu 0,53 mm von der STEP-Fläche ab, 99 % der Punkte lagen unter 0,22 mm. Das reichte, um an den Rundungen der Druckdatei sichtbare Facetten zu erzeugen, die dem Druckdienst vor dem Druck aufgefallen sind.
 
 ## Erzeugen
 
 ```
+python3 vernetzen.py vorlagen/flx1s-fat-v2.step vorlagen/flx1s-fat-v2.stl
 openscad -o flx1s-oesen.stl flx1s-oesen.scad
+python3 -c 'import trimesh; trimesh.load("flx1s-oesen.stl").export("flx1s-oesen.stl")'
 openscad -D 'grundlage="original"' -o flx1s-oesen-original.stl flx1s-oesen.scad
 openscad -D 'form="katze"' -o flx1s-katzenohren.stl flx1s-oesen.scad
 ```
 
-Getestet mit OpenSCAD 2021.01. Ein Durchlauf dauert wenige Sekunden.
+Getestet mit OpenSCAD 2021.01. OpenSCAD 2021.01 schreibt STL als Text, bei der fein vernetzten Vorlage rund 60 MB. Die dritte Zeile wandelt die Datei mit [trimesh](https://trimesh.org/) in eine binäre STL um, rund 16 MB.
 
 ## Druck
 
